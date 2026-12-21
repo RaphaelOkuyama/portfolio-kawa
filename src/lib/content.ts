@@ -64,7 +64,7 @@ const pt = {
       "Comecei como operador de caixa de supermercado. Hoje construo o back-end de uma plataforma médica que assina milhares de laudos por mês.",
     body: [
       "Sou descendente de japoneses — meu sobrenome, Okuyama, significa “montanha profunda”. Gosto da ideia de que tudo nasce de algo pequeno e silencioso e ganha força pelo caminho.",
-      "Estudo Engenharia de Computação na FACENS, em Sorocaba, com conclusão prevista para dezembro de 2026.",
+      "Sou formado em Engenharia de Computação pela FACENS, em Sorocaba, desde dezembro de 2026.",
       "Procuro um time em que eu possa construir produtos de ponta a ponta: do modelo de dados à interface que alguém usa de verdade.",
     ],
     interestsTitle: "Fora do código",
@@ -80,8 +80,8 @@ const pt = {
     featured: "Em destaque",
     inProduction: "Em produção",
     metrics: [
-      { value: "42+", label: "clínicas atendidas" },
-      { value: "2.000+", label: "laudos assinados por mês" },
+      { value: "53", label: "clínicas atendidas" },
+      { value: "5.000+", label: "laudos assinados por mês" },
     ],
     all: "Ver todos os projetos no GitHub",
   },
@@ -93,7 +93,7 @@ const pt = {
     title: "Formação",
     degree: "Bacharelado em Engenharia de Computação",
     school: "Centro Universitário Facens — Sorocaba",
-    when: "Conclusão prevista: dezembro de 2026",
+    when: "Concluído em dezembro de 2026",
     certsTitle: "Certificados",
     view: "ver certificado",
   },
@@ -166,7 +166,7 @@ const en: Dict = {
       "I started as a supermarket cashier. Today I build the back end of a medical platform that signs thousands of reports every month.",
     body: [
       "I'm of Japanese descent — my surname, Okuyama, means “deep mountain”. I like the idea that everything begins small and quiet, and gains strength along the way.",
-      "I'm studying Computer Engineering at FACENS, in Sorocaba, Brazil, graduating in December 2026.",
+      "I graduated in Computer Engineering from FACENS, in Sorocaba, Brazil, in December 2026.",
       "I'm looking for a team where I can build products end to end: from the data model to the interface someone actually uses.",
     ],
     interestsTitle: "Away from code",
@@ -182,8 +182,8 @@ const en: Dict = {
     featured: "Featured",
     inProduction: "In production",
     metrics: [
-      { value: "42+", label: "clinics served" },
-      { value: "2,000+", label: "reports signed per month" },
+      { value: "53", label: "clinics served" },
+      { value: "5,000+", label: "reports signed per month" },
     ],
     all: "See every project on GitHub",
   },
@@ -195,7 +195,7 @@ const en: Dict = {
     title: "Education",
     degree: "Bachelor's in Computer Engineering",
     school: "Centro Universitário Facens — Sorocaba, Brazil",
-    when: "Expected graduation: December 2026",
+    when: "Graduated in December 2026",
     certsTitle: "Certificates",
     view: "view certificate",
   },
@@ -352,7 +352,7 @@ export const experience: {
   {
     company: "IMACARDIOS",
     role: { pt: "Desenvolvedor Full-Stack", en: "Full-Stack Developer" },
-    period: { pt: "mai/2025 — atual · freelance em paralelo", en: "May 2025 — present · freelancing alongside" },
+    period: { pt: "mai/2026 — atual · freelance em paralelo", en: "May 2026 — present · freelancing alongside" },
     points: {
       pt: [
         "Construí a plataforma com um sócio, do zero à produção.",
@@ -370,7 +370,7 @@ export const experience: {
   {
     company: "Prefeitura de Mairinque",
     role: { pt: "Estagiário de Desenvolvimento e TI", en: "Development & IT Intern — Mairinque City Hall" },
-    period: { pt: "fev/2025 — atual", en: "Feb 2025 — present" },
+    period: { pt: "fev/2025 — dez/2026", en: "Feb 2025 — Dec 2026" },
     points: {
       pt: [
         "Automatizei a geração de contratos com Python: −70% de tempo.",
