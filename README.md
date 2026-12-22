@@ -3,15 +3,16 @@
 ## Conceito
 
 **O rio que nasce no 奥山.** "Okuyama" significa *montanha profunda*. A página é um único rolo de nanquim:
-um rio nasce na montanha do hero e é pintado conforme a rolagem, atravessando cada seção como uma estação:
+um rio de água viva nasce na montanha do hero, corre à frente de quem rola, passa por baixo das telas dos projetos
+(as pontes), cai na cachoeira da Experiência, contorna as pedras das Tecnologias e se abre no mar, que escurece até o rodapé:
 
 | Seção | Estação | Kanji |
 |---|---|---|
 | Hero | Nascente | 源 |
-| Sobre | Quem | 人 |
-| Tecnologias | Pedras do leito | 石 |
 | Projetos | Pontes (integrações ligam margens) | 橋 |
 | Experiência | Correnteza | 流 |
+| Sobre | Quem | 人 |
+| Tecnologias | Pedras do leito | 石 |
 | Formação | Estudo | 学 |
 | Contato | Mar | 海 |
 
@@ -33,11 +34,40 @@ Deploy: importar o repositório na Vercel (zero config). `VERCEL_PROJECT_PRODUCT
 ```
 src/app/[lang]/        layout (fontes, SEO por idioma), page, opengraph-image
 src/app/globals.css    tokens, tinta, layout, responsivo, reduced-motion
-src/components/        Art (cena sumi-e em SVG), River, Navigation, Scene (Lenis + GSAP), Sections, ContactForm, Cursor
+src/components/        River (percurso do rio), Scene (coreografia da rolagem, com GSAP), Art (pinturas e SVG), Navigation,
+                       Sections, Clip (vídeo em loop), More (detalhes recolhidos no celular), CopyEmail
+src/fonts/             Shippori Mincho e Zen Kaku Gothic New, só com latim e os kanji usados no site
+                       (.woff2 para a página, .woff para a imagem de compartilhamento)
 src/lib/content.ts     todo o conteúdo PT/EN tipado
+src/lib/water.ts       a água: WebGL2 puro, uma malha e um shader
 src/lib/art.ts         geradores determinísticos (montanhas, pinheiro, pedras, curvas)
-scripts/make-cv.mjs    gera public/curriculo.pdf a partir dos dados (substitua pelo seu PDF)
+public/curriculo.pdf   currículo em português (exportado do Word)
+public/resume.pdf      currículo em inglês, impresso de scripts/resume-en.html
+public/work/           imagens e vídeos curtos (.mp4, sem som) dos estudos de caso; prévias 960×600 dos outros projetos
+public/art/og.jpg      fundo da imagem de compartilhamento (ela não aceita WebP)
 ```
+
+### O rio
+
+`survey()` em `src/components/River.tsx` mede as seções na página real e devolve os pontos do leito: posição e metade da largura
+da água. Mudou a altura ou a ordem de uma seção? O rio se refaz sozinho; se ele cruzar um texto, ajuste os pontos ali.
+
+`src/lib/water.ts` pinta a água. Estreita, ela é uma pincelada que segue o leito; larga, vira traços horizontais, e daí até o
+mar só mudam profundidade e distância. Pedras, ponteiro e toque fazem ondas. `DEEP` no shader e `--deep` no CSS são a mesma cor:
+troque os dois juntos, ou aparece uma emenda no rodapé.
+
+- **Sem WebGL2**: o rio não aparece e o mar vira um degradê em CSS.
+- **Movimento reduzido**: o rio já está pintado, parado, e só é redesenhado quando a página rola.
+- **Placa de vídeo lenta**: a resolução da água cai até a animação ficar fluida.
+
+### Currículo em inglês
+
+Edite `scripts/resume-en.html`, abra no Chrome e imprima em PDF (A4, sem cabeçalho e rodapé) por cima de `public/resume.pdf`.
+
+### Kanji novo no site
+
+As fontes em `src/fonts/` são recortadas. Um kanji que ainda não aparece no site cai na fonte do sistema:
+gere o recorte de novo com `pyftsubset` (pacote `fonttools`), mantendo o recurso `vert` para o texto vertical.
 
 ## Trocar as camadas SVG por pinturas (Nano Banana)
 
@@ -61,10 +91,11 @@ Estilo comum (cole no início de todos os prompts):
 
 Mantenha a mesma proporção (16:9) e o fundo branco puro para as camadas se sobreporem sem emendas.
 
-### Descida da montanha: uma pintura por seção
+### Descida da montanha: pinturas das seções
 
-A página desce do cume (hero) até o mar (rodapé). Cada seção ganha a paisagem da sua altitude.
-Mesmo estilo comum acima; a arte fica do lado oposto ao texto. Todas aplicadas (`public/art/*.webp`, posições em `.section-art-*` no CSS).
+A página desce do cume (hero) até o mar (rodapé). Só entra pintura que encosta em uma borda da página ou da seção; paisagem solta no meio do papel não.
+Mesmo estilo comum acima. Aplicadas: `waterfall` (recorte central de `falls.png`) e `pine` (posições em `.falls` e `.pine` no CSS).
+`spring`, `stones`, `bridge`, `valley` e `sea` continuam em `public/art/`, sem uso na página: a água agora é pintada em tempo real.
 
 | Arquivo | Seção | Paisagem |
 |---|---|---|

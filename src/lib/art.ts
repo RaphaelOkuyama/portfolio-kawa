@@ -45,4 +45,3 @@ export function stone(seed: number, rx = 90, ry = 62) {
   }
   return d + " Z";
 }
-

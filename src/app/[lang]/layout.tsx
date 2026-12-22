@@ -1,20 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google";
+import localFont from "next/font/local";
 import { dict, isLang, langs } from "@/lib/content";
 import "../globals.css";
 
-const mincho = Shippori_Mincho({
-  weight: ["400", "600", "800"],
-  subsets: ["latin"],
+// Latin + the kanji in use, cut from Google Fonts: 5 files, about 85 KB. next/font/google cannot subset
+// Japanese fonts, so it preloaded 482 files (10 MB).
+// shortcut: a kanji missing from src/fonts falls back to the system Mincho; re-subset when adding one.
+const mincho = localFont({
+  src: [
+    { path: "../../fonts/shippori-mincho-400.woff2", weight: "400" },
+    { path: "../../fonts/shippori-mincho-600.woff2", weight: "600" },
+    { path: "../../fonts/shippori-mincho-800.woff2", weight: "800" },
+  ],
   variable: "--font-mincho",
-  display: "swap",
 });
-const gothic = Zen_Kaku_Gothic_New({
-  weight: ["400", "500", "700"],
-  subsets: ["latin"],
+const gothic = localFont({
+  src: [
+    { path: "../../fonts/zen-kaku-gothic-new-400.woff2", weight: "400" },
+    { path: "../../fonts/zen-kaku-gothic-new-700.woff2", weight: "700" },
+  ],
   variable: "--font-gothic",
-  display: "swap",
 });
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -49,8 +55,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 // Runs before paint: marks JS on, flags weak devices / reduced motion so CSS can drop heavy effects,
-// and plays the ink intro once per browser session (never with reduced motion).
-const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var n=navigator,c=n.connection;if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('rm');if((n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=4)||(c&&c.saveData))d.classList.add('lite');if(!d.classList.contains('rm')&&!sessionStorage.getItem('ok-intro')){d.classList.add('intro-on');sessionStorage.setItem('ok-intro','1');}}catch(e){}})();`;
+// and plays the ink intro once per browser session (never with reduced motion). Any input skips it, even before hydration.
+const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{var n=navigator,c=n.connection;if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('rm');if((n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.deviceMemory&&n.deviceMemory<=4)||(c&&c.saveData))d.classList.add('lite');if(!d.classList.contains('rm')&&!sessionStorage.getItem('ok-intro')){d.classList.add('intro-on','intro-delay');sessionStorage.setItem('ok-intro','1');['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){d.classList.remove('intro-on','intro-delay');},{once:true,passive:true});});}}catch(e){}})();`;
 
 export default async function LangLayout({
   children,
@@ -62,7 +68,7 @@ export default async function LangLayout({
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang === "pt" ? "pt-BR" : "en"} className={`${mincho.variable} ${gothic.variable}`}>
+    <html lang={lang === "pt" ? "pt-BR" : "en"} className={`${mincho.variable} ${gothic.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>

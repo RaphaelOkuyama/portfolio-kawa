@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ridge, rng, stone } from "@/lib/art";
 
 /**
@@ -23,6 +24,15 @@ export function InkDefs() {
           <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="11" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="16" />
         </filter>
+        <filter id="hair" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="8" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" />
+        </filter>
+        <radialGradient id="stone-wet" cx="0.42" cy="0.3" r="0.75">
+          <stop offset="0" stopColor="#4a4f52" />
+          <stop offset="0.45" stopColor="#20262a" />
+          <stop offset="1" stopColor="#0f1418" />
+        </radialGradient>
         <filter id="bleed" x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="2" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d" />
@@ -43,10 +53,6 @@ export function InkDefs() {
           <stop offset="0.6" stopColor="#6d665b" stopOpacity="0.05" />
           <stop offset="1" stopColor="#6d665b" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="mist">
-          <stop offset="0" stopColor="#eee7d8" stopOpacity="1" />
-          <stop offset="1" stopColor="#eee7d8" stopOpacity="0" />
-        </radialGradient>
       </defs>
     </svg>
   );
@@ -55,7 +61,7 @@ export function InkDefs() {
 /**
  * Opening, pure CSS so it covers the page before hydration: a drop of ink falls, floods the
  * paper, the 奥山 seal is stamped on it, then the ink tears open onto the site.
- * Shown only when the boot script set html.intro (once per session, never with reduced motion).
+ * Shown only when the boot script set html.intro (once per session, never with reduced motion); any input skips it.
  */
 export function Intro() {
   return (
@@ -81,13 +87,13 @@ export function Hanko({ size = 40, className = "" }: { size?: number; className?
   );
 }
 
-function Layer({ kind, depth, children }: { kind: keyof typeof paintedLayers; depth: number; children: React.ReactNode }) {
+/** `far`: how much of the scroll the layer resists, as a share of the screen height. Distant things move less. */
+function Layer({ kind, far, children }: { kind: keyof typeof paintedLayers; far: number; children: React.ReactNode }) {
   const src = paintedLayers[kind];
   return (
-    <div className={`layer layer-${kind}`} data-depth={depth}>
+    <div className={`layer layer-${kind}`} data-far={far}>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="painted" />
+        <Image src={src} alt="" className="painted" width={2000} height={1125} sizes="100vw" loading="eager" fetchPriority={kind === "mid" ? "high" : "auto"} />
       ) : (
         <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
           {children}
@@ -106,27 +112,23 @@ export function Mountains() {
 
   return (
     <div className="mountains" aria-hidden="true" data-reveal>
-      <div className="layer layer-sun" data-depth={0.9}>
+      <div className="layer layer-sun" data-far={0.34}>
         <svg viewBox="0 0 200 200">
           <circle cx="100" cy="100" r="62" className="sun" filter="url(#bleed)" />
         </svg>
       </div>
-      <Layer kind="far" depth={0.7}>
+      <Layer kind="far" far={0.26}>
         <path d={far.fill} fill="url(#wash-far)" filter="url(#rough-strong)" className="wash" />
         <path d={far2.fill} fill="url(#wash-far)" filter="url(#rough-strong)" className="wash" />
         <path d={far.line} className="crest crest-far draw" pathLength={1} filter="url(#rough)" />
       </Layer>
-      <div className="layer layer-mist" data-depth={0.5}>
-        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-          <ellipse cx="420" cy="600" rx="520" ry="70" fill="url(#mist)" />
-          <ellipse cx="1250" cy="640" rx="600" ry="80" fill="url(#mist)" />
-        </svg>
-      </div>
-      <Layer kind="mid" depth={0.4}>
+      <div className="mist mist-back" />
+      <Layer kind="mid" far={0.14}>
         <path d={mid.fill} fill="url(#wash-mid)" filter="url(#rough-strong)" className="wash" />
         <path d={mid.line} className="crest crest-mid draw" pathLength={1} filter="url(#rough)" />
       </Layer>
-      <Layer kind="near" depth={0.15}>
+      <div className="mist mist-front" />
+      <Layer kind="near" far={0.03}>
         <path d={near.fill} fill="url(#wash-dark)" filter="url(#rough-strong)" className="wash" />
         <path d={near.line} className="crest crest-near draw" pathLength={1} filter="url(#rough)" />
       </Layer>
@@ -134,15 +136,11 @@ export function Mountains() {
   );
 }
 
-/**
- * Painting behind a section, revealed by the ink-blot mask: one landscape per altitude
- * as the page walks down from the summit (hero) to the sea (footer).
- */
-export function SectionArt({ src, variant }: { src: string; variant: "about" | "stack" | "projects" | "experience" | "education" | "contact" }) {
+/** A landscape the river meets on its way: the cliff it falls from, the pine that leans over it. Scroll paints it. */
+export function SectionArt({ src, variant, width = 2000, height = 1125 }: { src: string; variant: "falls" | "pine"; width?: number; height?: number }) {
   return (
-    <div className={`section-art section-art-${variant}`} aria-hidden="true" data-reveal data-depth={0.25}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="painted" width={2000} height={1125} loading="lazy" decoding="async" />
+    <div className={`section-art ${variant}`} aria-hidden="true">
+      <Image src={src} alt="" className="painted" width={width} height={height} sizes="(max-width: 860px) 100vw, 46vw" />
     </div>
   );
 }
@@ -160,39 +158,17 @@ export function Stone({ seed, kanji }: { seed: number; kanji: string }) {
   );
 }
 
-/** Open ensō circle painted in one stroke. */
+/** Open ensō circle: one loaded stroke and the hairs of the brush that stray from it. */
 export function Enso({ className = "" }: { className?: string }) {
+  const d = "M118 30 C 60 22, 22 70, 30 118 C 38 168, 100 186, 140 162 C 178 140, 184 82, 152 52 C 140 40, 128 36, 122 36";
   return (
     <svg className={`enso ${className}`} viewBox="0 0 200 200" aria-hidden="true" focusable="false" data-reveal>
-      <path
-        d="M118 30 C 60 22, 22 70, 30 118 C 38 168, 100 186, 140 162 C 178 140, 184 82, 152 52 C 140 40, 128 36, 122 36"
-        className="enso-stroke draw"
-        pathLength={1}
-        filter="url(#bleed)"
-      />
+      <g filter="url(#hair)">
+        {[1, 0.955, 1.035, 0.93].map((k, i) => (
+          <path key={k} d={d} className={`enso-stroke draw ${i ? "enso-hair" : ""}`} pathLength={1} transform={`translate(${104 - 104 * k} ${104 - 104 * k}) scale(${k})`} />
+        ))}
+      </g>
     </svg>
-  );
-}
-
-/** Heartbeat painted as a brush line — for the telecardiology project. */
-export function Heartbeat() {
-  const beat = (x: number) =>
-    `L${x},60 L${x + 22},60 Q${x + 30},50 ${x + 38},60 L${x + 50},60 L${x + 56},68 L${x + 64},10 L${x + 72},92 L${x + 80},60 L${x + 96},60 Q${x + 110},42 ${x + 124},60`;
-  const d = `M0,60 ${beat(60)} L300,60 ${beat(320)} L560,60 ${beat(580)} L840,60`;
-  return (
-    <svg className="heartbeat" viewBox="0 0 840 100" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-reveal>
-      <path d={d} className="heartbeat-stroke draw" pathLength={1} filter="url(#rough)" />
-    </svg>
-  );
-}
-
-/** The sea where the river ends: a full-bleed painted band above the footer. */
-export function Sea() {
-  return (
-    <div className="sea" aria-hidden="true" data-reveal>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/art/sea.webp" alt="" className="painted" width={2000} height={857} loading="lazy" decoding="async" />
-    </div>
   );
 }
 

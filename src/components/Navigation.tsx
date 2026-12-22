@@ -2,21 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { dict, sectionIds, stationKanji, type Lang, type SectionId } from "@/lib/content";
-import { getLenis } from "@/lib/scroll";
+import { dict, links, sectionIds, stationKanji, type Lang, type SectionId } from "@/lib/content";
 import { Hanko } from "./Art";
+
+/** What a recruiter looks for; the other sections stay in the footer and in the phone menu. */
+const barIds = ["projetos", "experiencia", "sobre", "contato"] as const;
 
 export function Navigation({ lang }: { lang: Lang }) {
   const t = dict[lang];
   const other: Lang = lang === "pt" ? "en" : "pt";
-  const locale = lang === "pt" ? "pt-BR" : "en";
   const [active, setActive] = useState<SectionId>("inicio");
   const [open, setOpen] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
-  const altitude = useRef<HTMLSpanElement>(null);
+  const hair = useRef<HTMLDivElement>(null);
+  // Switching language keeps the visitor in the section they were reading.
+  const otherHref = active === "inicio" ? `/${other}` : `/${other}#${active}`;
 
-  // Current section + journey progress.
+  // Current section + reading progress.
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id as SectionId)),
@@ -27,15 +30,19 @@ export function Navigation({ lang }: { lang: Lang }) {
       if (el) io.observe(el);
     });
     const root = document.documentElement;
+    const sea = document.querySelector(".sea");
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const max = root.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-        root.style.setProperty("--progress", String(p));
-        // the descent: from the 2,400 m summit in the hero to sea level at the footer
-        if (altitude.current) altitude.current.textContent = (Math.round((2400 * (1 - p)) / 10) * 10).toLocaleString(locale);
+        // written on the bar itself: a variable on <html> would restyle the whole page every frame
+        if (hair.current) hair.current.style.transform = `scaleX(${p})`;
+        root.classList.toggle("scrolled", window.scrollY > 40);
+        // over the dark water the bar turns dark too
+        const depth = sea?.getBoundingClientRect();
+        root.classList.toggle("deep", !!depth && depth.top + depth.height * 0.3 < 34);
       });
     };
     onScroll();
@@ -45,14 +52,15 @@ export function Navigation({ lang }: { lang: Lang }) {
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [locale]);
+  }, []);
 
-  // Mobile menu: lock scroll, focus first link, close on Escape.
+  // Mobile menu: lock scroll, keep focus inside, close on Escape.
   useEffect(() => {
     if (!open) return;
     const root = document.documentElement;
+    const behind = document.querySelectorAll<HTMLElement>("main, footer");
     root.classList.add("menu-open");
-    getLenis()?.stop();
+    behind.forEach((el) => (el.inert = true));
     firstLink.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -63,66 +71,52 @@ export function Navigation({ lang }: { lang: Lang }) {
     return () => {
       window.removeEventListener("keydown", onKey);
       root.classList.remove("menu-open");
-      getLenis()?.start();
+      behind.forEach((el) => (el.inert = false));
     };
   }, [open]);
 
   return (
     <>
       <header className="topbar">
-        <a href="#inicio" className="brand" aria-label={`Raphael Okuyama — ${t.nav.inicio}`}>
+        <a href="#inicio" className="brand">
           <Hanko size={34} />
           <span className="brand-name">Raphael Okuyama</span>
         </a>
-        <p className="current" aria-live="polite">
-          <span className="current-kanji" aria-hidden="true">{stationKanji[active]}</span>
+        <p className="current" aria-hidden="true">
+          <span className="current-kanji">{stationKanji[active]}</span>
           <span>{t.nav[active]}</span>
         </p>
-        <div className="topbar-end">
-          <Link href={`/${other}`} hrefLang={other} className="lang" aria-label={t.langSwitch.label}>
-            <span aria-hidden="true" className={lang === "pt" ? "on" : ""}>PT</span>
-            <span aria-hidden="true">/</span>
-            <span aria-hidden="true" className={lang === "en" ? "on" : ""}>EN</span>
-          </Link>
-          <a href="#contato" className="topbar-cta">{t.hero.cta}</a>
-          <button
-            ref={menuBtn}
-            type="button"
-            className="menu-btn"
-            aria-expanded={open}
-            aria-controls="menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            <span className="menu-kanji" aria-hidden="true">目次</span>
-            <span className="sr-only">Menu</span>
-            <span className="menu-lines" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="progress-hair" aria-hidden="true" />
+        <nav className="bar-nav" aria-label={t.navLabel}>
+          <ul>
+            {barIds.map((id) => (
+              <li key={id}>
+                <a href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+                  {t.nav[id]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <Link href={otherHref} hrefLang={other} className="lang" aria-label={t.langSwitch}>
+          <span aria-hidden="true" className={lang === "pt" ? "on" : ""}>PT</span>
+          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" className={lang === "en" ? "on" : ""}>EN</span>
+        </Link>
+        <button
+          ref={menuBtn}
+          type="button"
+          className="menu-btn"
+          aria-expanded={open}
+          aria-controls="menu"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span>{open ? t.close : t.menu}</span>
+          <span className="menu-lines" aria-hidden="true" />
+        </button>
+        <div ref={hair} className="progress-hair" aria-hidden="true" />
       </header>
 
-      <nav className="rail" aria-label={t.navLabel}>
-        <div className="rail-line" aria-hidden="true" title={t.progressLabel} />
-        <ol>
-          {sectionIds.map((id) => (
-            <li key={id}>
-              <a href={`#${id}`} className={active === id ? "on" : ""} aria-current={active === id ? "location" : undefined}>
-                <span className="rail-label">{t.nav[id]}</span>
-                <span className="rail-kanji" aria-hidden="true">{stationKanji[id]}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
-      <p className="altimeter" aria-hidden="true">
-        <span lang="ja">標高</span>
-        <span className="altimeter-num">
-          <span ref={altitude}>{(2400).toLocaleString(locale)}</span> m
-        </span>
-      </p>
-
-      <div id="menu" className="menu" data-open={open} data-lenis-prevent hidden={!open}>
+      <div id="menu" className="menu" data-open={open} inert={!open}>
         <nav aria-label={t.navLabel}>
           <ol>
             {sectionIds.map((id, i) => (
@@ -135,7 +129,10 @@ export function Navigation({ lang }: { lang: Lang }) {
             ))}
           </ol>
         </nav>
-        <Link href={`/${other}`} hrefLang={other} className="menu-lang">{t.langSwitch.label}</Link>
+        <p className="menu-extra">
+          <a href={links.cv[lang]} download>{t.contact.cv}</a>
+          <Link href={otherHref} hrefLang={other} onClick={() => setOpen(false)}>{t.langSwitch}</Link>
+        </p>
       </div>
     </>
   );

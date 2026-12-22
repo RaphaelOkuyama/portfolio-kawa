@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { dict, isLang } from "@/lib/content";
 import { InkDefs, Intro } from "@/components/Art";
-import { Cursor } from "@/components/Cursor";
 import { Navigation } from "@/components/Navigation";
+import { River } from "@/components/River";
 import { Scene } from "@/components/Scene";
 import { About, Contact, Education, Experience, Footer, Hero, Projects, Stack } from "@/components/Sections";
 
@@ -16,17 +16,17 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
       <Intro />
       <Navigation lang={lang} />
       <main id="conteudo" tabIndex={-1}>
+        <River />
         <Hero lang={lang} />
-        <About lang={lang} />
-        <Stack lang={lang} />
         <Projects lang={lang} />
         <Experience lang={lang} />
+        <About lang={lang} />
+        <Stack lang={lang} />
         <Education lang={lang} />
         <Contact lang={lang} />
       </main>
       <Footer lang={lang} />
       <Scene />
-      <Cursor />
     </>
   );
 }
