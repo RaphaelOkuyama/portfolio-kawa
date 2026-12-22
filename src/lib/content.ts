@@ -263,15 +263,15 @@ export const cases: Case[] = [
     ],
     stack: ["Next.js", "NestJS", "Prisma", "PostgreSQL", "Jest", "GitHub Actions"],
     image: {
-      src: "/work/imacardios-ecg.webp",
+      src: "/work/imacardios-exames.webp",
       width: 2160,
       height: 1350,
       alt: {
-        pt: "Página pública da IMACARDIOS: a leitura prévia de um eletrocardiograma marca um evento candidato antes de o cardiologista decidir.",
-        en: "IMACARDIOS public page, in Portuguese: the preview of an electrocardiogram flags a candidate event before the cardiologist decides.",
+        pt: "Página pública da IMACARDIOS: eletrocardiograma, Holter, MAPA e espirometria, cada exame com o seu traçado, no mesmo padrão de laudo.",
+        en: "IMACARDIOS public page, in Portuguese: electrocardiogram, Holter, ambulatory blood pressure and spirometry, each exam with its trace, in one report standard.",
       },
     },
-    clip: "/work/imacardios-ecg.mp4",
+    clip: "/work/imacardios-exames.mp4",
     links: [{ label: { pt: "Abrir a IMACARDIOS", en: "Open IMACARDIOS" }, url: "https://app.imacardios.com" }],
   },
   {
