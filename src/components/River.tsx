@@ -129,11 +129,11 @@ export function River() {
       // The open water is already there when it comes into view.
       goal = Math.max(goal, water.reached(y + window.innerHeight * (y + window.innerHeight * 0.9 > mouth ? 1.4 : y < 40 ? 1 : 0.8)));
       if (goal - front > window.innerHeight * 1.7) front = goal - window.innerHeight * 1.2;
-      front += (goal - front) * (1 - Math.exp(-dt * 2.4));
+      front += (goal - front) * (1 - Math.exp(-Math.min(gap, 0.5) * 2.4)); // real time, so it keeps up on a slow machine
       paint(now);
       // a slow graphics chip gets fewer pixels instead of fewer frames
-      if (gap < 0.2) [frames, spent] = [frames + 1, spent + gap];
-      if (frames === 40) {
+      [frames, spent] = [frames + 1, spent + Math.min(gap, 0.2)];
+      if (frames === 40 || spent > 1.2) {
         if (spent / frames > 0.022 && density > 0.5) {
           density *= 0.75;
           water.resize(w, h, density);

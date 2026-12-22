@@ -45,11 +45,11 @@ export function Scene() {
         gsap.fromTo(el, { y: shift }, { y: -shift, ease: "none", scrollTrigger: { trigger: el.closest("section"), start: "top bottom", end: "bottom top", scrub: true } });
       });
 
-      // Each project opens from bank to bank, like a bridge being laid.
-      all(".case-shot").forEach((shot) => {
-        const scrollTrigger = { trigger: shot, start: "top 96%", end: "top 22%", scrub: 0.5 };
-        gsap.fromTo(shot, { clipPath: "inset(14% 13% 14% 13%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger });
-        gsap.fromTo(shot.querySelectorAll("img, video"), { scale: 1.14 }, { scale: 1, ease: "none", scrollTrigger });
+      // Each project is laid like a bridge from the bank its name stands on, whole at every moment,
+      // and it is in place when its last row of pixels enters the window.
+      all(".case-frame").forEach((frame) => {
+        const from = frame.closest(".case-flip") ? "100% 0%" : "0% 0%";
+        gsap.fromTo(frame, { scale: 0.8, transformOrigin: from }, { scale: 1, ease: "none", scrollTrigger: { trigger: frame.parentElement, start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
       });
 
       // Section paintings are painted by the scroll itself: the ink blot grows as you descend.

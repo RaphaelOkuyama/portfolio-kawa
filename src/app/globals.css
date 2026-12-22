@@ -114,6 +114,7 @@ ol {
   transform: none;
 }
 
+/* the blot is a bitmap: Safari paints nothing at all through an SVG filter mask this large */
 @keyframes ink-bloom {
   to {
     -webkit-mask-size: 650%;
@@ -425,8 +426,8 @@ main > section {
 }
 /* paintings soak in through an ink blot; keep it centred, off-centre blots leave a cut edge */
 .js:not(.rm) .mountains .painted {
-  -webkit-mask: url("/ink-mask.svg") 50% 50% / 0% no-repeat;
-  mask: url("/ink-mask.svg") 50% 50% / 0% no-repeat;
+  -webkit-mask: url("/ink-mask.webp") 50% 50% / 0% no-repeat;
+  mask: url("/ink-mask.webp") 50% 50% / 0% no-repeat;
   animation: ink-bloom 1.4s var(--ease-ink) calc(var(--intro, 0s) + var(--late, 0s)) forwards;
 }
 .layer-mid { --late: 0.1s; }
@@ -728,8 +729,8 @@ main > section {
   width: 215%;
   aspect-ratio: 1;
   background: var(--ink);
-  -webkit-mask: url("/ink-mask.svg") center / 100% 100% no-repeat;
-  mask: url("/ink-mask.svg") center / 100% 100% no-repeat;
+  -webkit-mask: url("/ink-mask.webp") center / 100% 100% no-repeat;
+  mask: url("/ink-mask.webp") center / 100% 100% no-repeat;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.15);
   transition: transform 0.28s var(--ease-out), opacity 0.12s var(--ease-out);
@@ -838,8 +839,12 @@ main > section {
   top: 0;
   width: 41vw;
   height: min(100%, 80vw);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent);
+  /* the cliff fades into mist on its three free sides, so the painting never ends in a straight edge */
+  --fade: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 78%, transparent);
+  -webkit-mask-image: var(--fade), radial-gradient(92% 78% at 30% 52%, #000 58%, rgb(0 0 0 / 0.4) 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade), radial-gradient(92% 78% at 30% 52%, #000 58%, rgb(0 0 0 / 0.4) 80%, transparent);
+  mask-composite: intersect;
 }
 .pine {
   right: 0;
@@ -854,8 +859,8 @@ main > section {
 }
 /* scroll paints them (Scene drives --reveal): three blots bloom at different speeds, like ink on real paper */
 .js:not(.rm) .section-art .painted {
-  -webkit-mask-image: url("/ink-mask.svg"), url("/ink-mask.svg"), url("/ink-mask.svg");
-  mask-image: url("/ink-mask.svg"), url("/ink-mask.svg"), url("/ink-mask.svg");
+  -webkit-mask-image: url("/ink-mask.webp"), url("/ink-mask.webp"), url("/ink-mask.webp");
+  mask-image: url("/ink-mask.webp"), url("/ink-mask.webp"), url("/ink-mask.webp");
   -webkit-mask-position: 50% 50%, 24% 34%, 76% 68%;
   mask-position: 50% 50%, 24% 34%, 76% 68%;
   -webkit-mask-repeat: no-repeat;
@@ -894,15 +899,21 @@ main > section {
   line-height: 1;
   letter-spacing: -0.035em;
 }
+/* as large as the window allows with the whole picture in view under the bar: never cropped, on either axis */
 .case-shot {
-  position: relative;
+  --room: 100%;
   grid-column: 1 / -1;
+  width: min(var(--room), (100svh - var(--bar) - 3rem) * var(--ratio));
+}
+/* the game leans on the right edge of the page, and the river comes down on its left */
+.case-flip .case-shot {
+  justify-self: end;
+  margin-right: calc(var(--gutter) * -1);
+}
+.case-frame {
+  position: relative;
   overflow: clip;
   background: var(--deep);
-}
-/* the game gets the whole width of the page */
-.case-flip .case-shot {
-  margin-inline: calc(var(--gutter) * -1);
 }
 .case-shot a,
 .case-shot img {
@@ -920,9 +931,6 @@ main > section {
 }
 .case-shot img {
   height: auto;
-  max-height: 100svh;
-  object-fit: cover;
-  object-position: 50% 30%;
 }
 .case-body {
   grid-column: 5 / -1;
@@ -940,7 +948,6 @@ main > section {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 30%;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s ease;
@@ -1208,7 +1215,7 @@ main > section {
 }
 .stone-row {
   display: grid;
-  grid-template-columns: 1fr 27vw 1fr;
+  grid-template-columns: 1fr 31vw 1fr;
   gap: clamp(1rem, 2vw, 2rem);
   align-items: center;
 }
@@ -1546,6 +1553,7 @@ html:not(.water) .sea {
     text-align: left;
   }
   .case-shot {
+    --room: 100% + var(--gutter) * 2;
     margin-inline: calc(var(--gutter) * -1);
   }
   .case-facts,
@@ -1558,6 +1566,8 @@ html:not(.water) .sea {
   .falls {
     width: 100%;
     height: 128vw;
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
   }
   .experience {
     padding-top: calc(128vw + 2rem);
@@ -1704,9 +1714,9 @@ html:not(.water) .sea {
   place-items: center;
   pointer-events: none;
   /* a full sheet minus a growing ink blot: the blot becomes the hole the site appears through */
-  -webkit-mask: linear-gradient(#000 0 0), url("/ink-mask.svg") 50% 50% / 0% no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0), url("/ink-mask.webp") 50% 50% / 0% no-repeat;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), url("/ink-mask.svg") 50% 50% / 0% no-repeat;
+  mask: linear-gradient(#000 0 0), url("/ink-mask.webp") 50% 50% / 0% no-repeat;
   mask-composite: exclude;
   animation: intro-open 0.45s cubic-bezier(0.77, 0, 0.175, 1) 0.75s forwards;
   background: var(--paper);
@@ -1726,8 +1736,8 @@ html:not(.water) .sea {
   position: absolute;
   inset: 0;
   background: var(--ink);
-  -webkit-mask: url("/ink-mask.svg") 50% 50% / 0% no-repeat;
-  mask: url("/ink-mask.svg") 50% 50% / 0% no-repeat;
+  -webkit-mask: url("/ink-mask.webp") 50% 50% / 0% no-repeat;
+  mask: url("/ink-mask.webp") 50% 50% / 0% no-repeat;
   animation: ink-bloom 0.4s var(--ease-out) 0.15s forwards;
 }
 .intro-seal {

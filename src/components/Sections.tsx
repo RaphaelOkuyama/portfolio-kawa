@@ -129,11 +129,13 @@ function CaseStudy({ c, i, lang }: { c: Case; i: number; lang: Lang }) {
           <Words text={c.name} />
         </h3>
       </header>
-      <div className="case-shot">
-        <a href={c.links[0].url} {...newTab}>
-          <Image src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt[lang]} sizes="100vw" />
-        </a>
-        {c.clip && <Clip src={c.clip} play={`${t.play}: ${c.name}`} pause={`${t.pause}: ${c.name}`} />}
+      <div className="case-shot" style={{ "--ratio": c.image.width / c.image.height } as React.CSSProperties}>
+        <div className="case-frame">
+          <a href={c.links[0].url} {...newTab}>
+            <Image src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt[lang]} sizes="100vw" />
+          </a>
+          {c.clip && <Clip src={c.clip} play={`${t.play}: ${c.name}`} pause={`${t.pause}: ${c.name}`} />}
+        </div>
       </div>
       <div className="case-body">
         <dl className="metrics">
