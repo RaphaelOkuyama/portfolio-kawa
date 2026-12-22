@@ -1455,6 +1455,7 @@ main > section {
   border-top: 1px solid var(--line);
 }
 .certs li a {
+  text-wrap: balance;
   text-decoration: underline 1px rgb(21 18 14 / 0.35);
   text-underline-offset: 5px;
 }
@@ -1574,40 +1575,25 @@ html:not(.water) .sea {
 }
 
 /* ───────── Footer ───────── */
+/* one strip: the page ends in the sea, not in a second menu */
 .footer {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 2.5rem;
-  padding: clamp(3rem, 8vh, 5rem) var(--gutter) 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  padding: clamp(1.5rem, 4vh, 2.5rem) var(--gutter) 2rem;
   background: var(--deep);
   color: var(--paper);
 }
-.footer-id {
+.footer-nav {
   display: flex;
-  gap: 1rem;
-  align-items: start;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
 }
-.footer-name {
-  font-family: var(--display);
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-.footer-jp {
-  margin: 0.2rem 0 0.6rem;
-  font-family: var(--display);
-  letter-spacing: 0.2em;
-  opacity: 0.8;
-}
-.footer-tag {
-  opacity: 0.8;
-}
-.footer-col h2 {
-  margin-bottom: 0.6rem;
-  font-family: var(--body);
-  font-size: 1rem;
-  font-weight: 700;
+.footer-top {
+  margin-left: auto;
 }
 .footer a {
   display: inline-flex;
@@ -1617,7 +1603,7 @@ html:not(.water) .sea {
   text-underline-offset: 5px;
 }
 .footer-base {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1736,6 +1722,10 @@ html:not(.water) .sea {
   .certs ul {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* the river runs down the right edge here: the text keeps off it, as the jobs above do */
+  .about-body {
+    padding-right: 1.75rem;
+  }
   /* one row to swipe; the next card shows its edge */
   .others {
     margin-top: 5rem;
@@ -1804,11 +1794,26 @@ html:not(.water) .sea {
     font-size: clamp(0.8rem, 3.6vw, 0.9rem);
     line-height: 1.35;
   }
-  .footer {
-    grid-template-columns: 1fr 1fr;
+  .footer nav {
+    order: 1;
+    flex-basis: 100%;
   }
-  .footer-id {
-    grid-column: 1 / -1;
+  .footer-base {
+    order: 2;
+  }
+  /* clear of the river, which widens here */
+  .contact .section-lead {
+    max-width: 80%;
+  }
+}
+/* phoneScreen in content.ts: these pictures are phone screens */
+@media (max-width: 640px) and (orientation: portrait) {
+  .case-shot {
+    --ratio: var(--ratio-phone);
+  }
+  .clip-btn {
+    right: 0.75rem;
+    bottom: 0.75rem;
   }
 }
 @media (max-width: 640px) {

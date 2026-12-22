@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import {
   cases,
   certificates,
@@ -8,6 +8,7 @@ import {
   links,
   nameJp,
   otherProjects,
+  phoneScreen,
   sectionIds,
   stack,
   stationKanji,
@@ -121,8 +122,13 @@ export function Hero({ lang }: { lang: Lang }) {
 
 function CaseStudy({ c, i, lang }: { c: Case; i: number; lang: Lang }) {
   const t = dict[lang].projects;
+  const { src, width, height, alt } = c.image;
+  const small = c.phone ?? c.image;
+  const ratios = { "--ratio": width / height, "--ratio-phone": small.width / small.height } as React.CSSProperties;
+  const { props: wide } = getImageProps({ src, width, height, alt: alt[lang], sizes: "(min-width: 1100px) 66vw, 100vw" });
+  const phone = c.phone && getImageProps({ src: c.phone.src, width: c.phone.width, height: c.phone.height, alt: "", sizes: "100vw" }).props;
   return (
-    <article className={`case ${i % 2 ? "case-flip" : ""}`} aria-labelledby={`case-${i}`} style={{ "--ratio": c.image.width / c.image.height } as React.CSSProperties}>
+    <article className={`case ${i % 2 ? "case-flip" : ""}`} aria-labelledby={`case-${i}`} style={ratios}>
       <header className="case-head">
         <p className="case-tag">{c.tag[lang]}</p>
         <h3 id={`case-${i}`} className="case-name rise" data-reveal>
@@ -132,9 +138,13 @@ function CaseStudy({ c, i, lang }: { c: Case; i: number; lang: Lang }) {
       <div className="case-shot">
         <div className="case-frame">
           <a href={c.links[0].url} {...newTab}>
-            <Image src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt[lang]} sizes="(min-width: 1100px) 66vw, 100vw" />
+            <picture>
+              {phone && <source media={phoneScreen} srcSet={phone.srcSet} sizes={phone.sizes} width={phone.width} height={phone.height} />}
+              {/* next/image cannot switch pictures: its props come from getImageProps */}
+              <img {...wide} alt={alt[lang]} />
+            </picture>
           </a>
-          {c.clip && <Clip src={c.clip} play={`${t.play}: ${c.name}`} pause={`${t.pause}: ${c.name}`} />}
+          {c.clip && <Clip src={c.clip} phoneSrc={c.phone ? c.phone.clip : c.clip} play={`${t.play}: ${c.name}`} pause={`${t.pause}: ${c.name}`} />}
         </div>
       </div>
       <div className="case-body">
@@ -375,64 +385,24 @@ export function Footer({ lang }: { lang: Lang }) {
   const t = dict[lang];
   return (
     <footer className="footer">
-      <div className="footer-id">
-        <Hanko size={52} />
-        <div>
-          <p className="footer-name">Raphael Okuyama</p>
-          <p className="footer-jp" lang="ja">
-            {nameJp}
-          </p>
-          <p className="footer-tag">
-            {t.hero.role}: {t.hero.focus}
-          </p>
-        </div>
-      </div>
-      <nav aria-label={t.footer.navTitle} className="footer-col">
-        <h2>{t.footer.navTitle}</h2>
-        <ul>
-          {sectionIds.map((id) => (
+      <Hanko size={40} />
+      <nav aria-label={t.footer.navTitle}>
+        <ul className="footer-nav">
+          {sectionIds.slice(1).map((id) => (
             <li key={id}>
               <a href={`#${id}`}>{t.nav[id]}</a>
             </li>
           ))}
         </ul>
       </nav>
-      <div className="footer-col">
-        <h2>{t.footer.socialTitle}</h2>
-        <ul>
-          <li>
-            <a href={`mailto:${links.email}`}>E-mail</a>
-          </li>
-          <li>
-            <a href={links.whatsapp} {...newTab}>
-              WhatsApp
-            </a>
-          </li>
-          <li>
-            <a href={links.linkedin} {...newTab}>
-              LinkedIn
-            </a>
-          </li>
-          <li>
-            <a href={links.github} {...newTab}>
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a href={links.cv[lang]} download>
-              {t.contact.cv}
-            </a>
-          </li>
-        </ul>
-      </div>
+      <a href="#inicio" className="footer-top">
+        {t.footer.top}
+      </a>
       <div className="footer-base">
         <p>
           © {new Date().getFullYear()} {t.hero.full}. {t.footer.rights}
         </p>
         <p className="footer-credits">{t.footer.credits}</p>
-        <a href="#inicio" className="footer-top">
-          {t.footer.top}
-        </a>
       </div>
     </footer>
   );

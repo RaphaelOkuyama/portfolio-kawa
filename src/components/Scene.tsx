@@ -63,7 +63,7 @@ export function Scene() {
 
       // The story soaks into the paper word by word, at reading pace.
       all(".soak").forEach((el) =>
-        gsap.fromTo(el.querySelectorAll(".word"), { opacity: 0.14 }, { opacity: 1, ease: "none", stagger: 0.35, scrollTrigger: { trigger: el, start: "top 84%", end: "bottom 52%", scrub: 0.4 } }),
+        gsap.fromTo(el.querySelectorAll(".word"), { opacity: 0.35 }, { opacity: 1, ease: "none", stagger: 0.35, scrollTrigger: { trigger: el, start: "top 84%", end: "bottom 52%", scrub: 0.4 } }),
       );
     });
     // Lazy images and fonts can change the height after the triggers were measured.

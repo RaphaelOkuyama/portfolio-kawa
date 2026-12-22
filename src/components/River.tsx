@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createWater, type Disc, type Reach } from "@/lib/water";
+import { createWater, type Disc, type Falls, type Reach } from "@/lib/water";
 
 /**
  * The course, measured on the real page: a thread at the foot of the mountain, under the project pictures (the bridges),
@@ -62,12 +62,15 @@ function survey(main: HTMLElement) {
     { x: lip, y: falls.top + falls.height * 0.06, w: falls.width * 0.062 },
     { x: lip, y: falls.top + falls.height * 0.17, w: falls.width * 0.052, fall: 1 },
     { x: lip + falls.width * 0.03, y: base - falls.height * 0.1, w: falls.width * 0.066, fall: 1 },
-    { x: lip + falls.width * 0.05, y: base + falls.height * 0.04, w: falls.width * (phone ? 0.14 : 0.165) },
+    // straight down to the foot, and only there it opens into a pool, wide enough for its water to lie level
+    { x: lip + falls.width * 0.045, y: base - falls.height * 0.012, w: falls.width * 0.074, fall: 1 },
+    { x: lip + falls.width * 0.05, y: base + falls.height * 0.04, w: falls.width * (phone ? 0.14 : 0.25) },
   );
   const first = stones[0], last = stones[stones.length - 1];
   const bed = phone ? stones[0].r * 1.75 : W * 0.118;
   if (phone) course.push(...lane(W, base + falls.height * 0.32, stackHead.bottom - 20, u * 3.4, u * 4, 4));
-  else course.push(...lane(W * 0.165, about.top - 40, about.bottom - 40, W * 0.066, W * 0.084, W * 0.03, W * 0.34), { x: W * 0.23, y: stackHead.top + stackHead.height * 0.85, w: W * 0.095 });
+  // the pool needs room to narrow back into a stream, or on a wide screen the river folds over it
+  else course.push(...lane(W * 0.165, Math.max(about.top - 40, base + falls.height * 0.04 + W * 0.24), about.bottom - 40, W * 0.066, W * 0.084, W * 0.03, W * 0.34), { x: W * 0.23, y: stackHead.top + stackHead.height * 0.85, w: W * 0.095 });
   const mid = phone ? first.x : W * 0.5;
   course.push(
     { x: mid, y: first.y - (phone ? 60 : 30), w: bed * 0.94 },
@@ -87,7 +90,8 @@ function survey(main: HTMLElement) {
     { x: mx, y: floor + 60, w: W * 1.7 },
   );
   const sun: Disc = { x: W * (phone ? 0.64 : 0.7), y: open + (floor - open) * 0.5, r: Math.min(150, Math.max(56, W * 0.082)) };
-  return { course, stones, sun, sea: [open, floor] as [number, number], soft: phone ? 0.72 : 1 };
+  const cliff: Falls = { x: lip + falls.width * 0.045, lip: falls.top + falls.height * 0.1, foot: base, w: falls.width * 0.1 };
+  return { course, stones, sun, cliff, sea: [open, floor] as [number, number], soft: phone ? 0.72 : 1 };
 }
 
 export function River() {
@@ -105,7 +109,7 @@ export function River() {
 
     let density = lite ? 0.8 : Math.min(window.devicePixelRatio, 1.5);
     let [w, h, tall] = [0, 0, 0];
-    let [front, goal, flow, rush] = [calm ? 1e6 : 0, 0, 0, 0];
+    let [front, goal, flow, rush, plunge] = [calm ? 1e6 : 0, 0, 0, 0, 0];
     let [raf, then, lastY] = [0, 0, window.scrollY];
     let [frames, spent, mouth] = [0, 0, Infinity];
 
@@ -113,13 +117,13 @@ export function River() {
       const s = survey(main);
       water.lay(s.course);
       mouth = s.sea[0];
-      water.scenery(s.sea, s.sun, s.stones, s.soft);
+      water.scenery(s.sea, s.sun, s.stones, s.cliff, s.soft);
     };
-    const paint = (now: number) => {
+    const paint = (now: number, dt: number) => {
       // The canvas travels with the page and is re-anchored every frame, so the water never slides against the text.
       const top = -main.getBoundingClientRect().top - (h - window.innerHeight) / 2;
       canvas.style.transform = `translate3d(0, ${top}px, 0)`;
-      water.draw(w, h, top, now, flow, front);
+      water.draw({ width: w, height: h, top, time: now, dt, flow, plunge, surge: Math.min(rush / 1800, 1), front });
     };
     const tick = (ms: number) => {
       const now = ms / 1000;
@@ -130,12 +134,13 @@ export function River() {
       rush += (Math.min(Math.abs(y - lastY) / Math.max(gap, 0.001), 2600) - rush) * Math.min(1, dt * 5);
       lastY = y;
       flow += dt * (44 + rush * 0.11);
-      // The river runs after the reader and catches up when they stop; after a jump it starts from nearby.
+      plunge += dt * (1 + rush * 0.0003);
+      // The river runs after the reader and catches up when they stop. However fast they go, its head stays on screen.
       // The open water is already there when it comes into view.
       goal = Math.max(goal, water.reached(y + window.innerHeight * (y + window.innerHeight * 0.9 > mouth ? 1.4 : y < 40 ? 1 : 0.8)));
-      if (goal - front > window.innerHeight * 1.7) front = goal - window.innerHeight * 1.2;
+      front = Math.max(front, goal - window.innerHeight * 0.65);
       front += (goal - front) * (1 - Math.exp(-Math.min(gap, 0.5) * 2.4)); // real time, so it keeps up on a slow machine
-      paint(now);
+      paint(now, dt);
       // a slow graphics chip gets fewer pixels instead of fewer frames
       [frames, spent] = [frames + 1, spent + Math.min(gap, 0.2)];
       if (frames === 40 || spent > 1.2) {
@@ -154,13 +159,13 @@ export function River() {
       else if (Math.abs(main.offsetHeight - tall) < 4) return; // a lazy image settling by a pixel
       [w, h, tall] = [nw, nh, main.offsetHeight];
       lay();
-      if (calm) paint(0);
+      if (calm) paint(0, 0);
     });
     ro.observe(main);
     ro.observe(canvas);
 
     if (calm) {
-      const still = () => paint(0);
+      const still = () => paint(0, 0);
       window.addEventListener("scroll", still, { passive: true });
       return () => {
         window.removeEventListener("scroll", still);
@@ -176,12 +181,11 @@ export function River() {
     });
     io.observe(main);
 
-    let mark = { x: 0, y: 0 };
+    // A pointer draws a wake as it crosses the water, a finger leaves a ring where it lands.
     const touch = (e: PointerEvent) => {
-      const down = e.type === "pointerdown";
-      if (!down && (e.pointerType === "touch" || Math.hypot(e.clientX - mark.x, e.clientY - mark.y) < 64)) return;
-      mark = { x: e.clientX, y: e.clientY };
-      water.drop(e.clientX, e.clientY - main.getBoundingClientRect().top, down ? 1.2 : 0.55, performance.now() / 1000);
+      const y = e.clientY - main.getBoundingClientRect().top;
+      if (e.type === "pointerdown") water.touch(e.clientX, y);
+      else if (e.pointerType !== "touch") water.follow(e.clientX, y);
     };
     window.addEventListener("pointermove", touch, { passive: true });
     window.addEventListener("pointerdown", touch, { passive: true });

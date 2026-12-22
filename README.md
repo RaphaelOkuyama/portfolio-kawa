@@ -39,7 +39,7 @@ src/components/        River (percurso do rio), Scene (coreografia da rolagem, c
 src/fonts/             Shippori Mincho e Zen Kaku Gothic New, só com latim e os kanji usados no site
                        (.woff2 para a página, .woff para a imagem de compartilhamento)
 src/lib/content.ts     todo o conteúdo PT/EN tipado
-src/lib/water.ts       a água: WebGL2 puro, uma malha e um shader
+src/lib/water.ts       a água: WebGL2 puro, uma malha, o shader que pinta, a simulação das ondas e os respingos
 src/lib/art.ts         geradores determinísticos (montanhas, pinheiro, pedras, curvas)
 public/curriculo.pdf   currículo em português (exportado do Word)
 public/resume.pdf      currículo em inglês, impresso de scripts/resume-en.html
@@ -53,17 +53,29 @@ public/art/og.jpg      fundo da imagem de compartilhamento (ela não aceita WebP
 da água. Mudou a altura ou a ordem de uma seção? O rio se refaz sozinho; se ele cruzar um texto, ajuste os pontos ali.
 
 No computador, cada projeto cabe em uma tela: nome em cima, imagem de um lado, história do outro; em janelas baixas o nome
-encolhe para a imagem crescer. No celular, "Também construí" é uma fila para arrastar. O rio entra entre o nome e a
+encolhe para a imagem crescer. No celular, "Também construí" é uma fila para arrastar, e projetos com
+`phone` em `content.ts` trocam a imagem por uma captura feita em tela de celular, onde o texto continua legível. O rio entra entre o nome e a
 história, passa por baixo da imagem e sai na margem que os detalhes deixam livre.
 
 `src/lib/water.ts` pinta a água. Estreita, ela é uma pincelada que segue o leito; larga, vira traços horizontais. A mudança é
 gradual (`turn` no shader): primeiro deitam os brilhos, depois a tinta, por fim as margens. Daí até o mar só mudam
-profundidade e distância, e sobre a água escura fica o e-mail (`.sea-mail`). Pedras, ponteiro e toque fazem ondas. `DEEP` no shader e `--deep` no CSS são a mesma cor:
+profundidade e distância, e sobre a água escura fica o e-mail (`.sea-mail`). `DEEP` no shader e `--deep` no CSS são a mesma cor:
 troque os dois juntos, ou aparece uma emenda no rodapé.
+
+O que move a água, no mesmo arquivo:
+
+- **Corrente**: rápida no meio e lenta nas margens (`drag`), pintada em duas cópias que se revezam antes de esticar demais.
+- **Cachoeira**: medida em segundos desde a borda, não em pixels, então a água acelera e estica ao cair. Embaixo, espuma,
+  névoa e respingos (`SPRAY`).
+- **Ondas**: uma simulação em grade de `CELL` px (`surface`). Pedras, cachoeira, ponteiro e toque empurram a superfície; os
+  anéis se espalham, se cruzam e batem nas pedras sozinhos.
+- **Mar**: ondulação que vem na direção de quem lê, com brilhos que acendem e apagam no lugar.
+- **Rolagem**: quanto mais rápida, mais cheio e veloz o rio (`surge`).
 
 - **Sem WebGL2**: o rio não aparece e o mar vira um degradê em CSS.
 - **Movimento reduzido**: o rio já está pintado, parado, e só é redesenhado quando a página rola. O que surge com a água
   (`.seep`: cargos, formação, certificados, outros projetos) já aparece no lugar, também sem JavaScript.
+- **Sem textura de ponto flutuante**: só as ondas somem; o resto da água continua.
 - **Placa de vídeo lenta**: a resolução da água cai até a animação ficar fluida.
 
 ### Currículo em inglês

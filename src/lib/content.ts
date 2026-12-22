@@ -53,7 +53,6 @@ const pt = {
     last: "Okuyama",
     full: "Raphael Nobuyuki Haga Okuyama",
     role: "Desenvolvedor Full-Stack",
-    focus: "APIs, integrações e IA",
     proof: "Desenvolvo, em dupla, a plataforma de telecardiologia usada por 53 clínicas, com mais de 5.000 laudos por mês.",
     location: "São Paulo, Brasil",
     availability: "Disponível para CLT, PJ ou freelance",
@@ -111,7 +110,6 @@ const pt = {
   },
   footer: {
     navTitle: "Navegar",
-    socialTitle: "Contato",
     rights: "Todos os direitos reservados.",
     credits:
       "Paisagens pintadas com IA (Nano Banana); pinceladas e texturas geradas por código. Fontes Shippori Mincho e Zen Kaku Gothic New sob licença SIL Open Font License.",
@@ -147,7 +145,6 @@ const en: Dict = {
     last: "Okuyama",
     full: "Raphael Nobuyuki Haga Okuyama",
     role: "Full-Stack Developer",
-    focus: "APIs, integrations and AI",
     proof: "In a team of two, I build the telecardiology platform used by 53 clinics, with more than 5,000 reports a month.",
     location: "São Paulo, Brazil",
     availability: "Open to full-time, contract or freelance",
@@ -205,7 +202,6 @@ const en: Dict = {
   },
   footer: {
     navTitle: "Navigate",
-    socialTitle: "Contact",
     rights: "All rights reserved.",
     credits:
       "Landscapes painted with AI (Nano Banana); brushstrokes and textures generated in code. Shippori Mincho and Zen Kaku Gothic New fonts under the SIL Open Font License.",
@@ -226,6 +222,9 @@ export const stack: { kanji: string; title: L; items: string[] }[] = [
   { kanji: "守", title: { pt: "Testes e entrega", en: "Testing and delivery" }, items: ["Jest", "Playwright", "Docker", "GitHub Actions"] },
 ];
 
+/** Repeated in globals.css, where the picture takes its proportions. */
+export const phoneScreen = "(max-width: 640px) and (orientation: portrait)";
+
 export type Case = {
   name: string;
   tag: L;
@@ -237,6 +236,8 @@ export type Case = {
   image: { src: string; width: number; height: number; alt: L };
   /** Muted loop shown over the image, same aspect ratio. */
   clip?: string;
+  /** What `phoneScreen` shows instead: the product as a phone sees it, so its text is readable. No clip, no loop there. */
+  phone?: { src: string; width: number; height: number; clip?: string };
   links: Link[];
 };
 
@@ -267,11 +268,12 @@ export const cases: Case[] = [
       width: 2160,
       height: 1350,
       alt: {
-        pt: "Página pública da IMACARDIOS: eletrocardiograma, Holter, MAPA e espirometria, cada exame com o seu traçado, no mesmo padrão de laudo.",
-        en: "IMACARDIOS public page, in Portuguese: electrocardiogram, Holter, ambulatory blood pressure and spirometry, each exam with its trace, in one report standard.",
+        pt: "Página pública da IMACARDIOS: a lista de exames, do eletrocardiograma ao Holter, cada um com o seu traçado.",
+        en: "IMACARDIOS public page, in Portuguese: the list of exams, from electrocardiogram to Holter, each with its trace.",
       },
     },
     clip: "/work/imacardios-exames.mp4",
+    phone: { src: "/work/imacardios-celular.webp", width: 1170, height: 1338, clip: "/work/imacardios-celular.mp4" },
     links: [{ label: { pt: "Abrir a IMACARDIOS", en: "Open IMACARDIOS" }, url: "https://app.imacardios.com" }],
   },
   {
@@ -336,11 +338,12 @@ export const cases: Case[] = [
       width: 1920,
       height: 1200,
       alt: {
-        pt: "Painel do PredictIQ com falha crítica detectada: pressão em tempo real, índice de risco de 94,8% e histórico de eventos.",
-        en: "PredictIQ dashboard with a critical fault detected: live pressure chart, 94.8% risk index and event history.",
+        pt: "Painel do PredictIQ com falha crítica detectada no compressor do trem 042 e a pressão lida em tempo real.",
+        en: "PredictIQ dashboard with a critical fault detected in the compressor of train 042 and its live pressure reading.",
       },
     },
     clip: "/work/predictiq.mp4",
+    phone: { src: "/work/predictiq-celular.webp", width: 780, height: 776 },
     links: [
       { label: { pt: "Ver demonstração completa (3 min)", en: "Watch the full demo (3 min)" }, url: "https://github.com/RaphaelOkuyama/projeto-tcc#-demonstração-em-vídeo" },
       { label: { pt: "Ver código", en: "View code" }, url: "https://github.com/RaphaelOkuyama/projeto-tcc" },
