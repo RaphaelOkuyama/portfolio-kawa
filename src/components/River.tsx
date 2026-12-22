@@ -42,15 +42,20 @@ function survey(main: HTMLElement) {
     { x: W * 0.64, y: hero.bottom - H * 0.12, w: u * 0.35 },
     { x: W * 0.665, y: hero.bottom - H * 0.01, w: u * 0.55 },
     { x: W * (phone ? 0.8 : 0.71), y: hero.bottom + H * 0.1, w: u * 0.8 },
-    { x: W * (phone ? 0.95 : 0.8), y: head.top + head.height * 0.55, w: u * 1.15 },
-    { x: phone ? right : W * 0.78, y: shots[0].top - 40, w: u * 1.5 },
   ];
-  // Under each picture the river changes banks; the text of each case leaves it that lane.
+  if (phone) course.push({ x: W * 0.95, y: head.top + head.height * 0.55, w: u * 1.15 }, { x: right, y: shots[0].top - 40, w: u * 1.5 });
+  else course.push({ x: W * 0.8, y: (hero.bottom + H * 0.1 + shots[0].top - 60) / 2, w: u * 1.3 });
+  // Under each picture the river changes banks. It goes in between the name and the story, by the picture's top edge,
+  // and comes out below on the far bank, where the details leave it a lane.
   shots.forEach((shot, i) => {
     const x = i % 2 ? right : left;
-    const next = shots[i + 1]?.top ?? others.bottom;
+    const next = i < 2 ? shots[i + 1].top - (phone ? 40 : 220) : others.bottom - 40;
     const w = u * (1.7 + i * 0.75);
-    course.push({ x: W * 0.5, y: shot.top + shot.height * 0.5, w }, ...lane(x, shot.bottom + 40, next - 40, w, w + u * 0.7, phone ? 5 : W * 0.05, phone ? 260 : W * 0.24));
+    const from = i % 2 ? -1 : 1; // the bank it comes from
+    const gate = (from > 0 ? shot.right : shot.left) - from * shot.width * 0.03;
+    if (phone) course.push({ x: W * 0.5, y: shot.top + shot.height * 0.5, w });
+    else course.push({ x: gate + from * W * 0.05, y: shot.top - 60, w }, { x: gate - from * W * 0.1, y: shot.top + shot.height * 0.3, w });
+    course.push(...lane(x, shot.bottom + 40, next, w, w + u * 0.7, phone ? 5 : W * 0.03, phone ? 260 : W * 0.24));
   });
   const base = falls.top + falls.height * 0.84;
   course.push(
@@ -62,7 +67,7 @@ function survey(main: HTMLElement) {
   const first = stones[0], last = stones[stones.length - 1];
   const bed = phone ? stones[0].r * 1.75 : W * 0.118;
   if (phone) course.push(...lane(W, base + falls.height * 0.32, stackHead.bottom - 20, u * 3.4, u * 4, 4));
-  else course.push(...lane(W * 0.165, about.top - 40, about.bottom - 40, W * 0.066, W * 0.076, W * 0.03, W * 0.34), { x: W * 0.24, y: stackHead.top + stackHead.height * 0.7, w: W * 0.084 });
+  else course.push(...lane(W * 0.165, about.top - 40, about.bottom - 40, W * 0.066, W * 0.084, W * 0.03, W * 0.34), { x: W * 0.23, y: stackHead.top + stackHead.height * 0.85, w: W * 0.095 });
   const mid = phone ? first.x : W * 0.5;
   course.push(
     { x: mid, y: first.y - (phone ? 60 : 30), w: bed * 0.94 },
@@ -70,7 +75,7 @@ function survey(main: HTMLElement) {
     { x: mid + W * 0.01, y: last.y + 60, w: bed },
   );
   if (phone) course.push({ x: W * 0.8, y: school.top + 120, w: u * 8 }, ...lane(W, school.top + 330, contact.top - 40, u * 6, u * 7, 6));
-  else course.push({ x: W * 0.68, y: school.top + 160, w: W * 0.108 }, ...lane(W * 0.8, school.top + 520, contact.top - 60, W * 0.11, W * 0.135, W * 0.014, 560));
+  else course.push({ x: W * 0.72, y: school.top + 90, w: W * 0.108 }, ...lane(W * 0.86, school.top + 420, contact.top - 60, W * 0.11, W * 0.13, W * 0.01, 560));
   // The mouth: the bed runs straight down while its banks open, so the ribbon never folds.
   const open = sea.top, floor = sea.bottom, mx = W * (phone ? 1 : 0.85);
   course.push(

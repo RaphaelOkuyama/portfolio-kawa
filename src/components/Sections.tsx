@@ -122,17 +122,17 @@ export function Hero({ lang }: { lang: Lang }) {
 function CaseStudy({ c, i, lang }: { c: Case; i: number; lang: Lang }) {
   const t = dict[lang].projects;
   return (
-    <article className={`case ${i % 2 ? "case-flip" : ""}`} aria-labelledby={`case-${i}`}>
+    <article className={`case ${i % 2 ? "case-flip" : ""}`} aria-labelledby={`case-${i}`} style={{ "--ratio": c.image.width / c.image.height } as React.CSSProperties}>
       <header className="case-head">
         <p className="case-tag">{c.tag[lang]}</p>
         <h3 id={`case-${i}`} className="case-name rise" data-reveal>
           <Words text={c.name} />
         </h3>
       </header>
-      <div className="case-shot" style={{ "--ratio": c.image.width / c.image.height } as React.CSSProperties}>
+      <div className="case-shot">
         <div className="case-frame">
           <a href={c.links[0].url} {...newTab}>
-            <Image src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt[lang]} sizes="100vw" />
+            <Image src={c.image.src} width={c.image.width} height={c.image.height} alt={c.image.alt[lang]} sizes="(min-width: 1100px) 66vw, 100vw" />
           </a>
           {c.clip && <Clip src={c.clip} play={`${t.play}: ${c.name}`} pause={`${t.pause}: ${c.name}`} />}
         </div>
@@ -189,8 +189,8 @@ export function Projects({ lang }: { lang: Lang }) {
         <h3>{t.others}</h3>
         <ul>
           {otherProjects.map((p) => (
-            <li key={p.name} className="other">
-              <Image src={p.image} alt="" width={960} height={600} sizes="24vw" className="other-shot" />
+            <li key={p.name} className="other seep" data-reveal>
+              <Image src={p.image} alt="" width={960} height={600} sizes="(max-width: 860px) 78vw, 36vw" className="other-shot" />
               <h4>{p.name}</h4>
               <p>{p.description[lang]}</p>
               <p className="case-links">
@@ -220,7 +220,7 @@ export function Experience({ lang }: { lang: Lang }) {
       <SectionHead id="experiencia" lang={lang} title={t.title} lead={t.lead} plain />
       <ol className="jobs">
         {experience.map((job) => (
-          <li key={job.company.en} className="job">
+          <li key={job.company.en} className="job seep" data-reveal>
             <p className="job-period">{job.period[lang]}</p>
             <h3>{job.company[lang]}</h3>
             <p className="job-role">{job.role[lang]}</p>
@@ -290,7 +290,7 @@ export function Education({ lang }: { lang: Lang }) {
       <SectionHead id="formacao" lang={lang} title={t.title} plain />
       <div className="edu">
         <Enso className="edu-enso" />
-        <div className="edu-text">
+        <div className="edu-text seep" data-reveal>
           <h3>{t.degree}</h3>
           <p>{t.school}</p>
           <p>{t.when}</p>
@@ -299,7 +299,7 @@ export function Education({ lang }: { lang: Lang }) {
       </div>
       <div className="certs">
         <h3>{t.certsTitle}</h3>
-        <ul>
+        <ul className="seep" data-reveal>
           {certificates.map((c) => (
             <li key={c.name.en}>
               {c.url ? (
@@ -329,10 +329,9 @@ export function Contact({ lang }: { lang: Lang }) {
       <SectionHead id="contato" lang={lang} title={t.title} lead={t.lead} plain />
       <SectionArt variant="pine" src="/art/pine.webp" />
       <div className="contact-body">
-        <p className="contact-mail">
-          <a href={`mailto:${links.email}`}>{links.email}</a>
-          <CopyEmail email={links.email} label={t.copy} done={t.copied} />
-        </p>
+        <a href={`mailto:${links.email}`} className="ink-btn ink-btn-solid">
+          {t.write}
+        </a>
         <ul className="contact-links">
           <li>
             <a href={links.whatsapp} {...newTab}>
@@ -357,7 +356,17 @@ export function Contact({ lang }: { lang: Lang }) {
         </ul>
       </div>
       {/* the open water: River paints it; without WebGL the paper simply darkens to the floor */}
-      <div className="sea" aria-hidden="true" />
+      <div className="sea">
+        <div className="sea-mail rise" data-reveal>
+          <a href={`mailto:${links.email}`}>
+            <Words text={links.email} />
+            <span className="sea-mirror" aria-hidden="true">
+              <Words text={links.email} />
+            </span>
+          </a>
+          <CopyEmail email={links.email} label={t.copy} done={t.copied} />
+        </div>
+      </div>
     </section>
   );
 }

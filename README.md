@@ -52,12 +52,18 @@ public/art/og.jpg      fundo da imagem de compartilhamento (ela não aceita WebP
 `survey()` em `src/components/River.tsx` mede as seções na página real e devolve os pontos do leito: posição e metade da largura
 da água. Mudou a altura ou a ordem de uma seção? O rio se refaz sozinho; se ele cruzar um texto, ajuste os pontos ali.
 
-`src/lib/water.ts` pinta a água. Estreita, ela é uma pincelada que segue o leito; larga, vira traços horizontais, e daí até o
-mar só mudam profundidade e distância. Pedras, ponteiro e toque fazem ondas. `DEEP` no shader e `--deep` no CSS são a mesma cor:
+No computador, cada projeto cabe em uma tela: nome em cima, imagem de um lado, história do outro; em janelas baixas o nome
+encolhe para a imagem crescer. No celular, "Também construí" é uma fila para arrastar. O rio entra entre o nome e a
+história, passa por baixo da imagem e sai na margem que os detalhes deixam livre.
+
+`src/lib/water.ts` pinta a água. Estreita, ela é uma pincelada que segue o leito; larga, vira traços horizontais. A mudança é
+gradual (`turn` no shader): primeiro deitam os brilhos, depois a tinta, por fim as margens. Daí até o mar só mudam
+profundidade e distância, e sobre a água escura fica o e-mail (`.sea-mail`). Pedras, ponteiro e toque fazem ondas. `DEEP` no shader e `--deep` no CSS são a mesma cor:
 troque os dois juntos, ou aparece uma emenda no rodapé.
 
 - **Sem WebGL2**: o rio não aparece e o mar vira um degradê em CSS.
-- **Movimento reduzido**: o rio já está pintado, parado, e só é redesenhado quando a página rola.
+- **Movimento reduzido**: o rio já está pintado, parado, e só é redesenhado quando a página rola. O que surge com a água
+  (`.seep`: cargos, formação, certificados, outros projetos) já aparece no lugar, também sem JavaScript.
 - **Placa de vídeo lenta**: a resolução da água cai até a animação ficar fluida.
 
 ### Currículo em inglês

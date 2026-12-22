@@ -104,6 +104,7 @@ const pt = {
   contact: {
     title: "Todo rio chega ao mar",
     lead: "Procuro vaga CLT, PJ ou projeto freelance, presencial, híbrido ou remoto. Escreva direto para mim.",
+    write: "Escrever e-mail",
     copy: "Copiar e-mail",
     copied: "E-mail copiado",
     cv: "Baixar currículo",
@@ -197,6 +198,7 @@ const en: Dict = {
   contact: {
     title: "Every river reaches the sea",
     lead: "I'm looking for full-time, contract or freelance work, on-site, hybrid or remote. Write to me directly.",
+    write: "Write an email",
     copy: "Copy email",
     copied: "Email copied",
     cv: "Download résumé",
@@ -261,14 +263,15 @@ export const cases: Case[] = [
     ],
     stack: ["Next.js", "NestJS", "Prisma", "PostgreSQL", "Jest", "GitHub Actions"],
     image: {
-      src: "/work/imacardios.webp",
+      src: "/work/imacardios-ecg.webp",
       width: 2160,
       height: 1350,
       alt: {
-        pt: "Página pública da IMACARDIOS: “O centro de comando da telecardiologia”, com um traçado de eletrocardiograma.",
-        en: "IMACARDIOS public page: “The command center of telecardiology” in Portuguese, above an electrocardiogram trace.",
+        pt: "Página pública da IMACARDIOS: a leitura prévia de um eletrocardiograma marca um evento candidato antes de o cardiologista decidir.",
+        en: "IMACARDIOS public page, in Portuguese: the preview of an electrocardiogram flags a candidate event before the cardiologist decides.",
       },
     },
+    clip: "/work/imacardios-ecg.mp4",
     links: [{ label: { pt: "Abrir a IMACARDIOS", en: "Open IMACARDIOS" }, url: "https://app.imacardios.com" }],
   },
   {

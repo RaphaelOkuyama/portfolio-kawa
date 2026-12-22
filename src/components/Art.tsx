@@ -158,14 +158,14 @@ export function Stone({ seed, kanji }: { seed: number; kanji: string }) {
   );
 }
 
-/** Open ensō circle: one loaded stroke and the hairs of the brush that stray from it. */
+/** Open ensō circle: one loaded stroke and the hairs of the brush that stray from it. Scene draws it with the scroll. */
 export function Enso({ className = "" }: { className?: string }) {
   const d = "M118 30 C 60 22, 22 70, 30 118 C 38 168, 100 186, 140 162 C 178 140, 184 82, 152 52 C 140 40, 128 36, 122 36";
   return (
-    <svg className={`enso ${className}`} viewBox="0 0 200 200" aria-hidden="true" focusable="false" data-reveal>
+    <svg className={`enso ${className}`} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
       <g filter="url(#hair)">
         {[1, 0.955, 1.035, 0.93].map((k, i) => (
-          <path key={k} d={d} className={`enso-stroke draw ${i ? "enso-hair" : ""}`} pathLength={1} transform={`translate(${104 - 104 * k} ${104 - 104 * k}) scale(${k})`} />
+          <path key={k} d={d} className={`enso-stroke ${i ? "enso-hair" : ""}`} pathLength={1} transform={`translate(${104 - 104 * k} ${104 - 104 * k}) scale(${k})`} />
         ))}
       </g>
     </svg>

@@ -38,7 +38,7 @@ body {
   color: var(--ink);
   background-color: var(--paper);
   font-family: var(--body);
-  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  font-size: clamp(1rem, 0.88rem + 0.33vw, 1.375rem);
   line-height: 1.7;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -130,6 +130,21 @@ ol {
 .is-in .draw {
   stroke-dashoffset: 0;
 }
+
+/* what the water has just reached comes up out of the paper, line by line, once */
+.js:not(.rm) .seep > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.5s var(--ease-out) var(--d), transform 0.7s var(--ease-out) var(--d), translate 0.25s var(--ease-out);
+  --d: calc(0.12s + var(--n, 0) * 0.07s);
+}
+.js:not(.rm) .seep.is-in > * {
+  opacity: 1;
+  transform: none;
+}
+.seep > :nth-child(2) { --n: 1; }
+.seep > :nth-child(3) { --n: 2; }
+.seep > :nth-child(n + 4) { --n: 3; }
 
 main {
   position: relative;
@@ -553,6 +568,22 @@ main > section {
   background: rgb(238 231 216 / 0.88);
   border-radius: 2px;
 }
+/* a laptop with the browser's bars open: both buttons stay whole on the first screen */
+@media (min-width: 861px) and (max-height: 760px) {
+  .hero {
+    padding-top: 5rem;
+    padding-bottom: 3rem;
+  }
+  .hero-copy {
+    gap: 0.7rem;
+  }
+  .hero-name {
+    font-size: min(17svh, 27svh - 4.4rem);
+  }
+  .hero-jp {
+    bottom: 3rem;
+  }
+}
 .scroll-cue {
   position: absolute;
   right: 38%; /* beside the spring */
@@ -905,10 +936,8 @@ main > section {
   grid-column: 1 / -1;
   width: min(var(--room), (100svh - var(--bar) - 3rem) * var(--ratio));
 }
-/* the game leans on the right edge of the page, and the river comes down on its left */
 .case-flip .case-shot {
   justify-self: end;
-  margin-right: calc(var(--gutter) * -1);
 }
 .case-frame {
   position: relative;
@@ -940,6 +969,91 @@ main > section {
 }
 .case-flip .case-body {
   grid-column: 1 / span 8;
+}
+/* name, picture and story fit in one window: the picture takes what the name leaves of the height, the story stands
+   beside it, and the details run below, clear of the bank the river comes out on */
+@media (min-width: 1100px) {
+  .case,
+  .case-flip {
+    --name: clamp(3.4rem, min(7vw, 26svh - 7rem), 8.4rem);
+    --around: 7.5rem; /* the tag, the gap under the name and the air below the picture */
+    --shot: max(46%, min(66%, 100% - 27rem, (100svh - var(--bar) - var(--name) - var(--around)) * var(--ratio)));
+    grid-template-columns: var(--shot) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: clamp(2rem, 3.4vw, 4.5rem);
+  }
+  .case-flip {
+    grid-template-columns: minmax(0, 1fr) var(--shot);
+  }
+  .case-name {
+    font-size: var(--name);
+  }
+  .case-shot {
+    grid-area: 2 / 1 / span 3 / auto;
+    align-self: start;
+    width: 100%;
+  }
+  .case-body {
+    display: contents;
+  }
+  .case .metrics {
+    grid-area: 2 / 2;
+    column-gap: clamp(1.25rem, 2vw, 2.5rem);
+    margin-bottom: clamp(1.25rem, 3.4vh, 2.25rem);
+  }
+  .case .metrics dd {
+    font-size: clamp(2.2rem, 3.1vw, 3.7rem);
+  }
+  .case-lead {
+    grid-area: 3 / 2;
+    align-self: end; /* story and links stand on the picture's bottom edge */
+  }
+  .case-lead dd {
+    font-size: clamp(1.35rem, 1.75vw, 2.1rem);
+  }
+  .case .case-links {
+    grid-area: 4 / 2;
+    align-self: end;
+    margin-top: 1rem;
+  }
+  .case .more {
+    grid-area: 5 / 1 / auto / -1;
+    gap: 1.25rem;
+    margin: clamp(1.75rem, 4vh, 2.75rem) 0 0 27%;
+  }
+  .case-flip .case-shot {
+    grid-column: 2;
+  }
+  .case-flip .metrics,
+  .case-flip .case-lead,
+  .case-flip .case-links {
+    grid-column: 1;
+  }
+  .case-flip .more {
+    margin-inline: 0 27%;
+  }
+}
+/* short and wide: the tag moves beside a smaller name, clear of the river, and the picture gets its line */
+@media (min-width: 1360px) and (max-height: 780px) {
+  .case,
+  .case-flip {
+    --name: 3.6rem;
+    --around: 4.25rem;
+  }
+  .case-head {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .case-flip .case-head {
+    flex-direction: row;
+  }
+  .case-tag {
+    margin: 0;
+  }
 }
 /* the loop lies over the still image, which stays as its poster */
 .clip {
@@ -1042,6 +1156,7 @@ main > section {
   max-width: 38ch;
   color: var(--ink-2);
   line-height: 1.45;
+  text-wrap: balance;
 }
 .case-links {
   display: flex;
@@ -1068,54 +1183,43 @@ main > section {
   margin-bottom: 1.25rem;
   font-size: clamp(1.5rem, 2.4vw, 2rem);
 }
+.others > ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2.5rem, 7vh, 4.5rem) clamp(1.5rem, 3vw, 3.5rem);
+}
 .other {
   position: relative;
   display: grid;
-  grid-template-columns: 3.6fr 4.4fr 2.2fr;
-  gap: 0.75rem 2rem;
-  align-items: baseline;
-  padding: 1.75rem 0;
-  border-top: 1px solid var(--line);
+  grid-template-rows: auto auto 1fr;
 }
-.other:last-child {
-  border-bottom: 1px solid var(--line);
+.other-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 1.1rem;
 }
 .other h4 {
-  font-size: clamp(1.5rem, 2.5vw, 2.3rem);
-  transition: transform 0.25s var(--ease-out);
-}
-/* the project's screen comes up on the free bank, over the river, while its row is under the pointer */
-.other-shot {
-  position: absolute;
-  right: calc(100% + 2.5rem);
-  top: 50%;
-  width: calc((100vw - var(--gutter) * 2) * 0.225);
-  height: auto;
-  opacity: 0;
-  clip-path: inset(18% 14% 18% 14%);
-  transform: translateY(-50%) scale(0.96);
-  pointer-events: none;
-  transition: opacity 0.15s var(--ease-out), clip-path 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  margin-bottom: 0.4rem;
+  font-size: clamp(1.5rem, 2.2vw, 2.3rem);
 }
 .other > p {
   color: var(--ink-2);
+  text-wrap: pretty;
 }
 .other .case-links {
-  flex-direction: column;
+  margin-top: 0.35rem;
   color: var(--ink);
 }
-/* the whole row opens its first link; the second stays above it */
+/* the whole card opens its first link; the second stays above it */
 .other .case-links a:first-child::after {
   content: "";
   position: absolute;
-  inset: 0 -1rem;
-  border-radius: 4px;
-  transition: background 0.2s var(--ease-out);
+  inset: 0;
 }
 .other .case-links a + a {
   position: relative;
   z-index: 1;
-  align-self: flex-start;
   font-weight: 400;
 }
 .all-projects {
@@ -1133,6 +1237,29 @@ main > section {
 .jobs {
   display: grid;
   gap: clamp(3rem, 9vh, 5rem);
+}
+/* a rivulet leaves the fall for each job as the water goes by */
+.job {
+  position: relative;
+  padding-top: 1.6rem;
+}
+.job::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -7vw;
+  right: 0;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(to right, transparent, var(--ink) 16%, rgb(21 18 14 / 0.35) 55%, transparent);
+  transform-origin: left;
+}
+.js:not(.rm) .job::before {
+  transform: scaleX(0);
+  transition: transform 1.1s var(--ease-ink);
+}
+.js:not(.rm) .job.is-in::before {
+  transform: none;
 }
 .job h3 {
   margin: 0.2rem 0 0.3rem;
@@ -1208,10 +1335,13 @@ main > section {
   grid-column: 7 / -1;
 }
 .stones {
+  --stone: clamp(112px, 12.5vw, 200px);
   grid-column: 1 / -1;
-  display: grid;
-  gap: clamp(2.5rem, 8vh, 5rem);
-  margin-top: clamp(1rem, 20vh, 12rem);
+  margin-top: clamp(1rem, 10vh, 6rem);
+}
+/* labels alternate banks, so each stone can stand level with the foot of the one before */
+.stone-row + .stone-row {
+  margin-top: calc(var(--stone) * -0.3);
 }
 .stone-row {
   display: grid;
@@ -1234,11 +1364,11 @@ main > section {
   width: fit-content;
   margin-left: auto;
 }
-.stone-row:nth-child(odd) .stone { margin-left: 5.5vw; }
-.stone-row:nth-child(even) .stone { margin-right: 6.5vw; }
-.stone-row:nth-child(3) .stone { margin-left: 2.5vw; }
+.stone-row:nth-child(odd) .stone { margin-left: 9.5vw; }
+.stone-row:nth-child(even) .stone { margin-right: 10vw; }
+.stone-row:nth-child(3) .stone { margin-left: 5.5vw; }
 .stone {
-  width: clamp(112px, 12.5vw, 200px);
+  width: var(--stone);
   height: auto;
 }
 .stone-body {
@@ -1256,6 +1386,9 @@ main > section {
 }
 
 /* 学 education */
+.education {
+  padding-top: clamp(4rem, 11vh, 7rem);
+}
 .edu {
   grid-column: 1 / span 7;
   position: relative;
@@ -1277,12 +1410,11 @@ main > section {
   stroke: var(--ink);
   stroke-width: 5.5;
   stroke-linecap: round;
-  transition-duration: 2s;
+  stroke-dasharray: 1 1.1; /* Scene starts it at 1.04: the round tip leaves no dot on the empty paper */
 }
 .enso-hair {
   stroke-width: 1.1;
   opacity: 0.7;
-  --d: 0.12s;
 }
 .edu-text {
   display: grid;
@@ -1293,10 +1425,11 @@ main > section {
 .edu-text h3 {
   max-width: 14ch;
   margin-bottom: 0.6rem;
-  font-size: clamp(1.45rem, 2.8vw, 2.7rem);
+  font-size: clamp(1.45rem, 2.4vw, 2.6rem);
 }
 .edu-text p {
-  max-width: 36ch;
+  max-width: 28ch;
+  font-size: clamp(0.9rem, 1.1vw, 1.3rem);
   color: var(--ink-2);
   line-height: 1.45;
   text-wrap: balance;
@@ -1332,43 +1465,48 @@ main > section {
 .certs-more {
   margin-top: 0.75rem;
 }
+/* the certificates stand beside the circle, and the river keeps the far bank */
+@media (min-width: 1100px) {
+  .edu {
+    grid-column: 1 / span 5;
+    width: 34vw;
+    max-width: 660px;
+  }
+  .edu-text {
+    gap: 0.25rem;
+  }
+  .edu-text h3 {
+    font-size: clamp(1.35rem, 2.05vw, 2.6rem);
+  }
+  .certs {
+    grid-column: 6 / span 3;
+    align-self: center;
+    margin-top: 0;
+  }
+  .certs ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 /* 海 contact */
 .contact {
   padding-bottom: 0;
 }
 .contact .section-title {
-  max-width: 11ch;
+  max-width: 15ch;
+  text-wrap: balance;
   margin-bottom: 0.16em;
-  font-size: clamp(2.8rem, 9.6vw, 10rem);
+  font-size: clamp(2.8rem, min(8.4vw, 17svh), 10rem);
   line-height: 1;
+}
+/* Firefox does not balance a title made of rising words: this width breaks the line at the same place */
+:lang(pt) .contact .section-title {
+  max-width: 11ch;
 }
 .contact-body {
   grid-column: 1 / span 10;
   display: grid;
   gap: 1.5rem;
-}
-.contact-mail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2rem;
-}
-.contact-mail a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--display);
-  font-size: clamp(1rem, 5.6vw, 1.25rem);
-  line-height: 1.3;
-  text-decoration: underline 1px rgb(21 18 14 / 0.35);
-  text-underline-offset: 0.25em;
-  overflow-wrap: anywhere;
-}
-@media (min-width: 641px) {
-  .contact-mail a {
-    font-size: clamp(1.25rem, 3.4vw, 2.6rem);
-  }
 }
 .contact-links {
   display: flex;
@@ -1387,15 +1525,52 @@ main > section {
 .copy-btn[data-copied="true"] .copy-idle {
   opacity: 0;
 }
+.contact-body .ink-btn {
+  justify-self: start;
+}
 /* the open water between the last word and the footer */
 .sea {
+  position: relative;
   grid-column: 1 / -1;
-  height: 125svh;
+  height: 135svh;
+  min-height: 44rem;
   margin: 0 calc(var(--gutter) * -1);
-  pointer-events: none;
 }
 html:not(.water) .sea {
-  background: linear-gradient(transparent, var(--deep));
+  background: linear-gradient(transparent, var(--deep) 66%);
+}
+/* the address surfaces under the sun: it rises from the waterline while its reflection sinks */
+.sea-mail {
+  --ink: #eee7d8;
+  --ink-2: #d9d2c3;
+  --paper: var(--deep);
+  position: absolute;
+  top: 70%;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: grid;
+  justify-items: start;
+  gap: clamp(3.5rem, 6.5vw, 7.5rem);
+  color: var(--ink);
+}
+.sea-mail > a {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 5.6vw, 7rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.sea-mirror {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  opacity: 0.34;
+  transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(transparent 15%, #000);
+  mask-image: linear-gradient(transparent 15%, #000);
 }
 
 /* ───────── Footer ───────── */
@@ -1497,26 +1672,17 @@ html:not(.water) .sea {
     background: var(--ink-2);
   }
   .other:hover .other-shot {
-    opacity: 1;
-    clip-path: inset(0);
-    transform: translateY(-50%);
-  }
-  .other:hover h4 {
-    transform: translateX(0.75rem);
+    translate: 0 -6px;
   }
   .clip-btn:hover {
     background: var(--ink);
-  }
-  .other .case-links a:first-child:hover::after {
-    background: rgb(21 18 14 / 0.05);
   }
 }
 
 /* ───────── Responsive ───────── */
 @media (max-width: 860px) {
   .bar-nav,
-  .topbar > .lang,
-  .other-shot {
+  .topbar > .lang {
     display: none;
   }
   .current {
@@ -1556,11 +1722,37 @@ html:not(.water) .sea {
     --room: 100% + var(--gutter) * 2;
     margin-inline: calc(var(--gutter) * -1);
   }
+  .cases {
+    row-gap: clamp(4rem, 11vh, 6rem);
+  }
+  .case-body {
+    row-gap: 1.25rem;
+  }
+  .case-body > .case-links {
+    margin-top: -1rem;
+  }
   .case-facts,
   .about-body,
-  .other,
   .certs ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* one row to swipe; the next card shows its edge */
+  .others {
+    margin-top: 5rem;
+  }
+  .others > ul {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 24rem);
+    gap: 1.25rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+  }
+  .other {
+    scroll-snap-align: start;
   }
   /* phone: the cliff takes the whole width, then the text follows */
   .falls {
@@ -1572,6 +1764,13 @@ html:not(.water) .sea {
   .experience {
     padding-top: calc(128vw + 2rem);
   }
+  .stones {
+    --stone: 88px;
+    margin-top: clamp(4rem, 13vh, 8rem);
+  }
+  .stone-row + .stone-row {
+    margin-top: 1.75rem;
+  }
   .stone-row,
   .stone-row:nth-child(n) {
     grid-template-columns: 96px 1fr;
@@ -1579,7 +1778,6 @@ html:not(.water) .sea {
   }
   .stone-row:nth-child(n) .stone {
     grid-area: 1 / 1;
-    width: 88px;
     margin: 0;
   }
   .stone-row:nth-child(n) > div {
@@ -1605,9 +1803,6 @@ html:not(.water) .sea {
     max-width: 23ch;
     font-size: clamp(0.8rem, 3.6vw, 0.9rem);
     line-height: 1.35;
-  }
-  .other .case-links {
-    flex-direction: row;
   }
   .footer {
     grid-template-columns: 1fr 1fr;
@@ -1666,7 +1861,7 @@ html:not(.water) .sea {
     top: -4rem;
   }
   .sea {
-    height: 105svh;
+    height: 115svh;
   }
 }
 

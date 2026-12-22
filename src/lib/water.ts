@@ -101,8 +101,13 @@ void main() {
   float ends = noise(vec2(p.x / (34. + hw * .5) + side * 13., (Y - flow * .06) / 5.)) * .65 + noise(vec2(p.x / 21., Y / 2.3)) * .35 - .5;
   float wander = noise(vec2(v / 330., side * 3.1)) - .5;
   float e = w + w * .46 * wander * (1. - fall) + ends * (4. + hw * .52) * (1. - fall * .7) - abs(s);
-  float calm = smoothstep(max(view.x * .08, 32.), max(view.x * .1, 46.), w);
-  calm = clamp(smoothstep(.2, .8, calm + (broad - .5) * .9 * calm * (1. - calm) * 4.), 0., 1.);
+  // the stream turns into level water over a long stretch and in patches: first its glints lie down, then the ink,
+  // then the banks
+  float turn = smoothstep(max(view.x * .064, 28.), max(view.x * .114, 54.), w);
+  turn += ((broad - .5) * 1.5 + (noise(vec2(p.x / 150. + 3., Y / 46.)) - .5) * .7) * turn * (1. - turn) * 2.2;
+  float lie = smoothstep(.04, .6, turn);
+  float calm = smoothstep(.2, .82, turn);
+  float bank = smoothstep(.4, 1., turn);
   float inside = smoothstep(-1.5, 2. + hw * .05, e);
 
   float run = clamp(v / total, 0., 1.);
@@ -114,20 +119,23 @@ void main() {
 
   // the stream: a wet wash, dense under one bank and then the other, combed by the current
   // (lengths along the bed are fixed: divided by a width that changes, the far end of a long river would shimmer)
-  if (calm < .999) {
+  if (bank < .999) {
     float q = s + (noise(vec2(v / 130. - time * .12, 4.)) - .5) * w * .7;
     float hair = noise(vec2(q / (w * .12 + 1.3), (v - flow * 1.9) / 170.));
     float comb = noise(vec2(q / (w * .045 + .8) + 9., (v - flow * 2.6) / 95.));
     float foam = noise(vec2(q / (w * .08 + 1.1) + 31., (v - flow * 2.2) / 52.));
+    // its hairs break into short pieces before they turn
+    if (lie > 0.) hair = mix(hair, noise(vec2(q / (w * .2 + 1.3), (v - flow * 1.4) / 26.)), lie * .7);
+    if (lie > 0.) comb = mix(comb, noise(vec2(q / (w * .13 + .8) + 9., (v - flow * 1.6) / 13.)), lie * .8);
     float pool = fbm(vec2(s / (w * 1.5) + 4., (v - flow * .3) / 160.));
     float lean = clamp((noise(vec2(v / 330., 2.7)) - .5) * 3.4, -.8, .8);
     float dense = exp(-pow((s / w - lean) * 1.35, 2.));
     float brook = .1 + dense * (.2 + pool * .5) + (hair - .5) * .34 + (comb - .5) * .3;
     float edge = w * (.94 + .5 * (noise(vec2(v / 190., side * 5.3)) - .5)) + (hair * .5 + comb * .5 - .5) * w * .85 - abs(s);
     ink = mix(clamp(brook, .03, .8) * (.9 + .2 * noise(p * .6)), ink, calm);
-    shine = mix(smoothstep(.66, .84, foam) * (.35 + dense * .6) + smoothstep(.74, .9, comb) * .35, shine, calm);
-    inside = mix(smoothstep(-1., 1.5 + w * .14, edge), inside, calm);
-    e = mix(edge, e, calm);
+    shine = mix(smoothstep(.66, .84, foam) * (.35 + dense * .6) + smoothstep(.74, .9, comb) * .35, shine, lie);
+    inside = mix(smoothstep(-1., 1.5 + w * .14, edge), inside, bank);
+    e = mix(edge, e, bank);
   }
 
   // the fall: the same water pulled straight by gravity

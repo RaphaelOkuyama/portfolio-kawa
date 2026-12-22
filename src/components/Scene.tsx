@@ -57,6 +57,10 @@ export function Scene() {
         gsap.fromTo(el, { "--reveal": "0%" }, { "--reveal": "620%", ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top 92%", end: "top 20%", scrub: 0.6 } }),
       );
 
+      // One turn of the brush: the circle closes as it reaches the middle of the window. GSAP rounds pixels by default,
+      // which would turn this 0-to-1 offset into a jump.
+      gsap.fromTo(".enso-stroke", { strokeDashoffset: 1.04 }, { strokeDashoffset: 0, autoRound: false, ease: "none", stagger: 0.04, scrollTrigger: { trigger: ".enso", start: "top 80%", end: "center 55%", scrub: 0.5 } });
+
       // The story soaks into the paper word by word, at reading pace.
       all(".soak").forEach((el) =>
         gsap.fromTo(el.querySelectorAll(".word"), { opacity: 0.14 }, { opacity: 1, ease: "none", stagger: 0.35, scrollTrigger: { trigger: el, start: "top 84%", end: "bottom 52%", scrub: 0.4 } }),
